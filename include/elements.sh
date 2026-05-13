@@ -6,6 +6,9 @@ declare -A ELEMENTS=(
 [salesCloseButton_X]="2494"
 [salesCloseButton_Y]="921"
 
+[specialSalesCloseButton_X]="1807"
+[specialSalesCloseButton_Y]="1121"
+
 # world map button
 [worldMapButton_X]="883"
 [worldMapButton_Y]="2037"

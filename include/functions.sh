@@ -12,14 +12,14 @@ click() {
     xdotool type "${1}.click();"
     sleep 0.3
     xdotool key Return
-    sleep 0.5
+    sleep 0.3
 }
 
 clickOnPos() {
     xdotool mousemove $1 $2
     sleep 0.3
     xdotool click 1
-    sleep 0.5
+    sleep 0.3
 }
 
 focus() {
@@ -28,24 +28,69 @@ focus() {
     xdotool type "${1}.focus();"
     sleep 0.3
     xdotool key Return
-    sleep 0.5
+    sleep 0.3
 }
 
 typeText () {
     xdotool type "$1"
-    sleep 0.5
+    sleep 0.3
 }
 
 # send Tab key
 tab(){
     xdotool key Tab
-    sleep 0.5
+    sleep 0.3
 }
 
 # send Return key
 enter(){
     xdotool key Return
-    sleep 0.5
+    sleep 0.3
+}
+
+# movement
+moveleft() {
+    xdotool mousemove 200 1400
+    sleep 0.3
+    xdotool mousedown 1
+    sleep 0.3
+    xdotool mousemove_relative -- +2200 0
+    sleep 0.3
+    xdotool mouseup 1
+    sleep 0.3
+}
+
+moveright() {
+    xdotool mousemove 2400 1400
+    sleep 0.3
+    xdotool mousedown 1
+    sleep 0.3
+    xdotool mousemove_relative -- -2200 0
+    sleep 0.3
+    xdotool mouseup 1
+    sleep 0.3
+}
+
+movedown() {
+    xdotool mousemove 1200 1400
+    sleep 0.3
+    xdotool mousedown 1
+    sleep 0.3
+    xdotool mousemove_relative -- 0 -200
+    sleep 0.3
+    xdotool mouseup 1
+    sleep 0.3
+}
+
+moveup() {
+    xdotool mousemove 1200 1400
+    sleep 0.3
+    xdotool mousedown 1
+    sleep 0.3
+    xdotool mousemove_relative -- 0 +200
+    sleep 0.3
+    xdotool mouseup 1
+    sleep 0.3
 }
 
 
@@ -53,9 +98,9 @@ enter(){
 #
 login() {
     click "${LOGIN_LINK}"
-    sleep 0.5
+    sleep 0.3
     focus "${EMAIL_INPUT}"
-    sleep 0.5
+    sleep 0.3
     typeText "${USERNAME}"
     tab
     typeText "${PASSWORD}"
@@ -75,12 +120,12 @@ startGame() {
             if [ -z "$WINDOW" ]; then
                 WINDOW=$(xdotool search --name "Play free online")
                 xdotool windowactivate $WINDOW
-                sleep 0.5
+                sleep 0.3
                 login
             fi
         else
             xdotool windowactivate $WINDOW
-            sleep 0.5
+            sleep 0.3
             login
         fi
     fi
@@ -90,6 +135,10 @@ startGame() {
 closeSales(){
     clickOnPos ${ELEMENTS["salesCloseButton_X"]} ${ELEMENTS["salesCloseButton_Y"]}
     sleep 1
+}
+
+closeSpecialSales() {
+    clickOnPos ${ELEMENTS["specialSalesCloseButton_X"]} ${ELEMENTS["specialSalesCloseButton_Y"]}
 }
 
 openMap() {
