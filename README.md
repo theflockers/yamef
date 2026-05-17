@@ -6,6 +6,26 @@ Requires `kvm` support and `virtio` with GPU passthrough enabled.
 A small Debian VM is spawned, launches Total Battle in Browser and starts
 searching for a specific object in the map (POC searching a Rare Crypt).
 
+### Basic config
+Adjust the configuration in the `finder.config` file
+```
+$ cat > finder.config <<EOF
+USERNAME="user@domain"
+PASSWORD="dont-remember-my-password"
+
+# image lookup
+SAMPLE_SCALE="50" # percent
+
+# similarity threshould
+# similarity <= 0.20 - high similarity - hard to find something
+# similarity <= 0.30 - similar (object level needs to be the same)
+# similarity <= 0.40 - enough similar (levels are ignored)
+# similarity <= 0.50 - similar with most object levels
+# similarity > 0.50 - extremely unpredictable
+
+THRESHOULD=0.40
+```
+
 ### Running
 Spawning the virtual machine
 ```
