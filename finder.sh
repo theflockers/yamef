@@ -24,7 +24,10 @@ main() {
     for row in $(seq 1 $rows); do
         if [ $(expr $row % 2) -ne 0 ]; then
             for col in $(seq 1 $cols); do
+                frame=tmp/$$.png
                 moveright
+                scrot -u $frame 
+                convert -resize 50% $frame
             done
             if (( $col == $cols )); then
                 movedown
