@@ -2,6 +2,27 @@
 
 . include/elements.sh
 . include/jspaths.sh
+. finder.config
+
+#
+#
+getDisplaySize() {
+    xdotool getdisplaygeometry
+}
+
+getDraggingPositions() {
+    read -r X Y <<< $(getDisplaySize)
+    X=$(expr $X / 2)
+    Y=$(expr $Y / 2)
+
+    OFFSET_X=$(echo "$X * .10" | bc)
+    X=$(echo "$X - $OFFSET_X" | bc)
+
+    OFFSET_Y=$(echo "$Y * .10" | bc)
+    Y=$(echo "$Y - $OFFSET_Y" | bc)
+
+    echo $X $Y $OFFSET_X $OFFSET_Y
+}
 
 # CONTROL FUNCTIONS
 #
@@ -10,9 +31,9 @@ click() {
     xdotool key ctrl+l
     sleep 0.3
     xdotool type "${1}.click();"
-    sleep 0.3
+    sleep 0.5
     xdotool key Return
-    sleep 0.3
+    sleep 0.5
 }
 
 clickOnPos() {
@@ -24,75 +45,93 @@ clickOnPos() {
 
 focus() {
     xdotool key ctrl+l
-    sleep 0.3
+    sleep 0.5
     xdotool type "${1}.focus();"
-    sleep 0.3
+    sleep 0.5
     xdotool key Return
-    sleep 0.3
+    sleep 0.5
 }
 
 typeText () {
     xdotool type "$1"
-    sleep 0.3
+    sleep 0.5
 }
 
 # send Tab key
 tab(){
     xdotool key Tab
-    sleep 0.3
+    sleep 0.5
 }
 
 # send Return key
 enter(){
     xdotool key Return
-    sleep 0.3
+    sleep 0.5
 }
 
 # movement
 moveleft() {
-    xdotool mousemove 200 1400
-    sleep 0.3
+    read -r X Y OFFSET_X OFFSET_Y <<< $(getDraggingPositions)
+    xdotool mousemove $OFFSET_X $Y
+    sleep 0.15
     xdotool mousedown 1
-    sleep 0.3
-    xdotool mousemove_relative -- +2200 0
-    sleep 0.3
+    sleep 0.15
+    xdotool mousemove_relative -- +$X 0
+    sleep 0.15
     xdotool mouseup 1
-    sleep 0.3
+    sleep 0.15
 }
 
 moveright() {
-    xdotool mousemove 2400 1400
-    sleep 0.3
+    read -r X Y OFFSET_X OFFSET_Y <<< $(getDraggingPositions)
+    xdotool mousemove $X $Y
+    sleep 0.15
     xdotool mousedown 1
-    sleep 0.3
-    xdotool mousemove_relative -- -2200 0
-    sleep 0.3
+    sleep 0.15
+    xdotool mousemove_relative -- -$X 0
+    sleep 0.15
     xdotool mouseup 1
-    sleep 0.3
+    sleep 0.15
 }
 
 movedown() {
-    xdotool mousemove 1200 1400
+    read -r X Y OFFSET_X OFFSET_Y <<< $(getDraggingPositions)
+    xdotool mousemove $X $Y
     sleep 0.3
     xdotool mousedown 1
     sleep 0.3
-    xdotool mousemove_relative -- 0 -200
+    xdotool mousemove_relative -- 0 -$OFFSET_Y
     sleep 0.3
     xdotool mouseup 1
     sleep 0.3
 }
 
 moveup() {
-    xdotool mousemove 1200 1400
+    read -r X Y OFFSET_X OFFSET_Y <<< $(getDraggingPositions)
+    xdotool mousemove $X $Y
     sleep 0.3
     xdotool mousedown 1
     sleep 0.3
-    xdotool mousemove_relative -- 0 +200
+    xdotool mousemove_relative -- 0 +$OFFSET_Y
     sleep 0.3
     xdotool mouseup 1
     sleep 0.3
 }
 
+# misc
+magnify() {
+    size=$1
+    clickOnPos 1175 970
+    clickOnPos 1175 970
+    clickOnPos 1175 970
+    clickOnPos 1175 970
+    for zoom in 50 75 100 125; do
+        clickOnPos ${ELEMENTS["magnificationButton_X"]} ${ELEMENTS["magnificationButton_Y"]}
+        if [ "$zoom" -eq "$1" ]; then
+            break
+        fi
+    done
+}
 
 # GAME FUNCTIONS
 #
@@ -110,11 +149,12 @@ login() {
 startGame() {
     WINDOW=$(xdotool search --name "Total Battle: Tactical War Game")
     if [ -z "$WINDOW" ]; then
-        echo "No running session found.. trying to login"
+        echo "No running session found..."
         WINDOW=$(xdotool search --name "Play free online")
         if [ -z "$WINDOW" ]; then
             echo "No window found. Opening..."
             xdg-open "$GAME_URL"
+            #google-chrome --incognito --profile-directory=Default --app="$GAME_URL"
             sleep 5
             WINDOW=$(xdotool search --name "Total Battle: Tactical War Game")
             if [ -z "$WINDOW" ]; then
@@ -154,4 +194,82 @@ goToLocation() {
     tab
     typeText $3
     enter
+}
+
+pasteCoords() {
+    # 1280x1024
+    clickOnPos 723 385 # copy coords
+    clickOnPos 934 368 # close window
+    clickOnPos 652 1000 # open chat
+    clickOnPos 285 457 # click clan chat
+    clickOnPos 622 882 # paste
+    clickOnPos 559 661 # confirm
+    clickOnPos 1103 334 # close chat
+
+    # 2560x1440
+    # clickOnPos 1471 2066 # open chat
+    #clickOnPos 903 1265 # click clan chat
+    #clickOnPos 1280 1838 # paste
+    # clickOnPos 1205 1549 # confirm
+    #clickOnPos 1918 1110 #close chat
+}
+
+getPreCropSnapshotCoords() {
+    scale=$1
+    x=$2
+    y=$3
+    offset_x=$4
+    offset_y=$5
+
+    template_x=81
+    template_y=62
+
+    template_x=$(expr 110 / 2)
+    template_y=$(expr 103 / 2)
+
+    set -x
+
+    X_ORIG=$(echo "($x * $scale) + $template_x" | bc -l)
+    original_size_y=$(echo "$y * $scale" | bc)
+    #if (( $(echo "$original_size_y >= 720" | bc -l) )); then
+    #    Y_ORIG=$(echo "(($y * $scale) * 2) + ($offset_y ) + ($template_y/2)" | bc -l)
+    #else
+    Y_ORIG=$(echo "($y * $scale) + $template_y" | bc -l)
+    #fi
+    echo "${X_ORIG} ${Y_ORIG}"
+    set +x
+}
+
+isSampleInSnapshot() {
+
+    snapshot=$1
+    template=$2
+
+    SAMPLE_SCALE="${SAMPLE_SCALE:-"40"}"
+    THRESHOULD=${THRESHOULD:-12500}
+
+    WIDTH=2560
+    HEIGHT=1408
+    OFFSET_X=280
+    OFFSET_Y=200
+
+    FRAME="${WIDTH}x${HEIGHT}+${OFFSET_X}+${OFFSET_Y}"
+
+    # crop to frame
+    #convert $frame -crop "$FRAME" -scale "${SAMPLE_SCALE}%" +repage "${snapshot}-cropped.png"
+    convert $frame -scale "${SAMPLE_SCALE}%" +repage "${snapshot}-cropped.png"
+    result="$(./compare_opencv.py -metric RMSE -subimage-search -dissimilarity-threshold 0.5 ${snapshot}-cropped.png ${template} ${frame}-result.png 2>&1)"
+
+    score="$(echo $result |awk '{ print $1 }')"
+    coords=$(echo $result |awk -F "@" '{ print $2 }' )
+   
+    logger "Score: $score ${frame}-result-0.png" 
+    if (( $(echo "$score > $THRESHOULD" |bc -l) )); then
+        return 1
+    fi
+
+    IFS="," read X Y <<< $(echo "${coords}")
+    scale_float=$(echo "scale=2;1/0.${SAMPLE_SCALE}" |bc -l)
+    getPreCropSnapshotCoords $scale_float $X $Y $OFFSET_X $OFFSET_Y
+    return 0
 }

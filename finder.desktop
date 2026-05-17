@@ -1,0 +1,5 @@
+[Desktop Entry]
+Name=MercFinder
+Exec=/vagrant/finder.sh
+Type=Application
+#NoDisplay=true

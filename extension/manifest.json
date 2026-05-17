@@ -1,0 +1,26 @@
+{
+  "name": "Total battle in app",
+  "version": "1.0",
+  "incognito": "split",
+  "permissions": [
+      "tabs",
+      "scripting"
+   ],
+  "manifest_version": 3,
+  "content_scripts": [
+    {
+      "run_at": "document_end",
+      "js": [
+        "contentscript.js"
+      ],
+      "matches": [
+        "https://totalbattle.com/*",
+        "https://www.totalbattle.com/*"
+      ]
+    }
+  ],
+  "web_accessible_resources": [{
+      "resources": [ "script.js" ],
+      "matches": [ "https://totalbattle.com/*", "https://www.totalbattle.com/*" ]
+  }]
+}
